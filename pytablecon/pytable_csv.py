@@ -41,14 +41,12 @@ def tsv_to_csv(file_name: str) -> None:
     Keyword arguements:
     file_name: contains the path of the file that is to be converted.
     """
-    tsv_lines: list[str] = []
-    with open(file_name, encoding="utf-8") as tsv_file:
-        for i in tsv_file:
-            tsv_lines.append(i)
-    
-    processed_lines: list[str] = [x.split('\t') for x in tsv_lines]
-    csv_lines: list[str] = [','.join(x) for x in processed_lines]
+    with open(file_name, encoding="utf-8", newline="") as tsv_file:
+        # TSV input uses literal quotes, not CSV-style quoting.
+        reader = csv.reader(tsv_file, delimiter="\t", quoting=csv.QUOTE_NONE)
+        rows = list(reader)
 
-    output_path: str = file_name.replace(ptc.TSV_FILE_EXTENSION, ptc.CSV_FILE_EXTENSION)
-    with open(output_path, "w", encoding="utf-8") as output_file:
-        output_file.writelines(csv_lines)
+    output_path = file_name.rsplit(".", 1)[0] + "." + ptc.CSV_FILE_EXTENSION
+    with open(output_path, "w", encoding="utf-8", newline="") as output_file:
+        writer = csv.writer(output_file, lineterminator="\n")
+        writer.writerows(rows)
